@@ -1,5 +1,6 @@
 ﻿using System;
 using System.Collections.Generic;
+using System.Globalization;
 using System.IO;
 using System.Linq;
 using Cake.Core;
@@ -42,9 +43,9 @@ namespace Cake.CsvHelper {
             }
             var file = GetFile(csvFile);
             using (var textReader = new StreamReader(file.OpenRead()))
-            using (var csvReader = new CsvReader(textReader)) {
+            using (var csvReader = new CsvReader(textReader, CultureInfo.InvariantCulture)) {
                 if (classMap != null) {
-                    csvReader.Configuration.RegisterClassMap(classMap);
+                    csvReader.Context.RegisterClassMap(classMap);
                 }
                 return csvReader.GetRecords<T>().ToList();
             }
@@ -75,8 +76,8 @@ namespace Cake.CsvHelper {
             var file = GetFile(csvFile);
             using (var stream = file.OpenWrite())
             using (var textWriter = new StreamWriter(stream, settings.Encoding))
-            using (var csvWriter = new CsvWriter(textWriter)) {
-                csvWriter.Configuration.RegisterClassMap(classMap);
+            using (var csvWriter = new CsvWriter(textWriter, CultureInfo.InvariantCulture)) {
+                csvWriter.Context.RegisterClassMap(classMap);
                 csvWriter.WriteHeader<T>();
                 foreach (var record in records) {
                     csvWriter.WriteRecord(record);
@@ -99,7 +100,7 @@ namespace Cake.CsvHelper {
                 throw new ArgumentNullException(nameof(mapping));
             }
             var customMap = new DefaultClassMap<T>();
-            customMap.AutoMap();
+            customMap.AutoMap(CultureInfo.InvariantCulture);
             WriteRecords(csvFile, records, customMap, settings);
         }
 
@@ -125,7 +126,7 @@ namespace Cake.CsvHelper {
             var file = GetFile(csvFile);
             using (var stream = file.OpenWrite())
             using (var textWriter = new StreamWriter(stream, settings.Encoding))
-            using (var csvWriter = new CsvWriter(textWriter)) {
+            using (var csvWriter = new CsvWriter(textWriter, CultureInfo.InvariantCulture)) {
                 csvWriter.WriteHeader<T>();
                 foreach (var record in records) {
                     csvWriter.WriteRecord(record);
